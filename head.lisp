@@ -68,6 +68,23 @@
           :collect head))
 
 
+(defvar *output-connections* (make-hash-table)
+  "The last known connection status of each RandR output, keyed by output id.")
+
+(defun output-name (output)
+  "Return the name of the RandR OUTPUT, such as \"DP-1\"."
+  (nth-value 11 (xlib:rr-get-output-info *display* output (get-universal-time))))
+
+(defun watch-output-connections (root)
+  "Ask the X server to report RandR output changes on ROOT, and record the
+current connection status of each of its outputs."
+  (when (xlib:query-extension *display* "RANDR")
+    (xlib:rr-select-input root '(:output-change-notify-mask))
+    (dolist (output (nth-value 3 (xlib:rr-get-screen-resources root)))
+      (setf (gethash output *output-connections*)
+            (nth-value 5 (xlib:rr-get-output-info *display* output (get-universal-time)))))))
+
+
 (defun make-screen-heads (screen root)
   (declare (ignore screen))
   ;; Query for whether the server supports RANDR, if so, call the
