@@ -40,6 +40,7 @@
           *urgent-window-hook*
           *new-window-hook*
           *new-head-hook*
+          *output-change-hook*
           *destroy-window-hook*
           *focus-window-hook*
           *place-window-hook*
@@ -375,6 +376,12 @@ with 1 argument: the menu.")
 (defvar *new-head-hook* '()
   "A hook called whenever a head is added. It is called with 2 arguments: the
  new head and the current screen.")
+(defvar *output-change-hook* '()
+  "A hook called whenever a RandR output, such as a monitor port, is
+connected or disconnected. It is called with 3 arguments: the screen, the
+output name, and its new status: :connected, :disconnected or
+:unknown-connection. StumpWM does not enable or disable outputs itself; use
+this hook to run xrandr or similar when a monitor is plugged in.")
 ;; Data types and globals used by stumpwm
 
 (defvar *display* nil
