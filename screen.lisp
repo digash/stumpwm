@@ -494,7 +494,7 @@ FOCUS-WINDOW is an extra window used for _NET_SUPPORTING_WM_CHECK."
       (xlib:map-window (screen-focus-window screen))
       (xlib:map-window (screen-key-window screen))
       (netwm-set-properties screen)
-      (watch-output-connections screen-root)
+      (watch-output-connections screen)
       (update-colors-for-screen screen)
       (update-color-map screen)
       (xwin-grab-keys (screen-focus-window screen) group)

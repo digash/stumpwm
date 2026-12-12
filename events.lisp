@@ -111,12 +111,12 @@
                     (update-mode-lines screen))
              (dformat 1 "Invalid configuration! ~S~%" new-heads)))))))
 
-(define-stump-event-handler :rr-output-change-notify (request-window output connection)
-  (let ((screen (find-screen request-window))
-        (status (aref #(:connected :disconnected :unknown-connection) connection)))
-    (when (and screen (not (eq status (gethash output *output-connections*))))
-      (setf (gethash output *output-connections*) status)
-      (run-hook-with-args *output-change-hook* screen (output-name output) status))))
+;; RandR sends every CRTC, output and property change as one RRNotify event
+;; (extension base + 1) distinguished by a subcode, but CLX declares them as
+;; separate events, so all of them arrive here as :RR-CRTC-CHANGE-NOTIFY with
+;; their fields misdecoded.  Ask the server for the outputs' status instead.
+(define-stump-event-handler :rr-crtc-change-notify ()
+  (mapc 'update-output-connections *screen-list*))
 
 (define-stump-event-handler :map-request (parent send-event-p window)
   (unless send-event-p
