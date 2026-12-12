@@ -75,14 +75,22 @@
   "Return the name of the RandR OUTPUT, such as \"DP-1\"."
   (nth-value 11 (xlib:rr-get-output-info *display* output (get-universal-time))))
 
-(defun watch-output-connections (root)
-  "Ask the X server to report RandR output changes on ROOT, and record the
-current connection status of each of its outputs."
+(defun update-output-connections (screen)
+  "Read the connection status of each RandR output on SCREEN's root, record
+it, and run *OUTPUT-CHANGE-HOOK* for each output whose status changed."
+  (dolist (output (nth-value 3 (xlib:rr-get-screen-resources (screen-root screen))))
+    (let ((status (nth-value 5 (xlib:rr-get-output-info *display* output (get-universal-time)))))
+      (unless (eq status (gethash output *output-connections*))
+        (setf (gethash output *output-connections*) status)
+        (run-hook-with-args *output-change-hook* screen (output-name output) status)))))
+
+(defun watch-output-connections (screen)
+  "Ask the X server to report RandR output changes on SCREEN's root, and
+record the current connection status of each of its outputs."
   (when (xlib:query-extension *display* "RANDR")
-    (xlib:rr-select-input root '(:output-change-notify-mask))
-    (dolist (output (nth-value 3 (xlib:rr-get-screen-resources root)))
-      (setf (gethash output *output-connections*)
-            (nth-value 5 (xlib:rr-get-output-info *display* output (get-universal-time)))))))
+    (xlib:rr-select-input (screen-root screen) '(:output-change-notify-mask))
+    (let ((*output-change-hook* '()))
+      (update-output-connections screen))))
 
 
 (defun make-screen-heads (screen root)
