@@ -3248,6 +3248,7 @@ $$$ *pre-command-hook*
 $$$ *post-command-hook*
 $$$ *menu-selection-hook*
 $$$ *new-head-hook*
+$$$ *output-change-hook*
 $$$ *command-mode-end-hook*
 $$$ *command-mode-start-hook*
 $$$ *destroy-mode-line-hook*

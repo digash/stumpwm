@@ -111,6 +111,13 @@
                     (update-mode-lines screen))
              (dformat 1 "Invalid configuration! ~S~%" new-heads)))))))
 
+(define-stump-event-handler :rr-output-change-notify (request-window output connection)
+  (let ((screen (find-screen request-window))
+        (status (aref #(:connected :disconnected :unknown-connection) connection)))
+    (when (and screen (not (eq status (gethash output *output-connections*))))
+      (setf (gethash output *output-connections*) status)
+      (run-hook-with-args *output-change-hook* screen (output-name output) status))))
+
 (define-stump-event-handler :map-request (parent send-event-p window)
   (unless send-event-p
     ;; This assumes parent is a root window and it should be.
