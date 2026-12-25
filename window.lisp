@@ -964,6 +964,19 @@ needed."
     (when last-win
       (update-decoration last-win))))
 
+(defun restack-fullscreen-windows (window)
+  "Keep the focused head's mode line visible unless WINDOW covers it.
+The previously focused window may have been on another head."
+  (let* ((head (window-head window))
+         (ml (and head (head-mode-line head))))
+    (when (and ml (eq (mode-line-mode ml) :stump))
+      (let ((bar (mode-line-window ml)))
+        (if (window-fullscreen window)
+            (setf (xlib:window-priority bar (window-parent window)) :bottom-if)
+            (dolist (other (group-windows (window-group window)))
+              (when (and (window-fullscreen other) (eq head (window-head other)))
+                (setf (xlib:window-priority (window-parent other) bar) :bottom-if))))))))
+
 (defmethod focus-window (window &optional (raise t))
   "Make the window visible and give it keyboard focus. If raise is t, raise the window."
   (dformat 3 "focus-window: ~s~%" window)
@@ -972,7 +985,8 @@ needed."
          (cw (screen-focus screen))
          (xwin (window-xwin window)))
     (when raise
-      (raise-window window))
+      (raise-window window)
+      (restack-fullscreen-windows window))
     (cond
       ((eq window cw)
        ;; If window to focus is already focused then our work is done.
